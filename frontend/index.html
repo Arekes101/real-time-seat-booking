@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Seat Booking</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header>
+    <div>
+        <h1>Seat Booking</h1>
+        <p>Real-time, Kafka-powered availability</p>
+    </div>
+
+    <button onclick="loadSeats()">Refresh</button>
+</header>
+
+<main>
+
+    <section class="top">
+
+        <div class="card">
+            <h3>Total Seats</h3>
+            <span id="totalSeats">0</span>
+        </div>
+
+        <div class="card available-card">
+            <h3>Available</h3>
+            <span id="availableSeats">0</span>
+        </div>
+
+        <div class="card booked-card">
+            <h3>Booked</h3>
+            <span id="bookedSeats">0</span>
+        </div>
+
+    </section>
+
+
+    <section class="booking-panel">
+
+        <h2>Book a seat</h2>
+
+        <input
+                type="text"
+                id="userId"
+                placeholder="Enter your user ID"
+        >
+
+        <p id="message"></p>
+
+    </section>
+
+
+    <section class="seat-section">
+
+        <div class="section-header">
+
+            <h2>Choose your seat</h2>
+
+            <div class="legend">
+
+                <span>
+                    <i class="available"></i>
+                    Available
+                </span>
+
+                <span>
+                    <i class="booked"></i>
+                    Booked
+                </span>
+
+            </div>
+
+        </div>
+
+        <div id="seatGrid" class="seat-grid"></div>
+
+    </section>
+
+
+    <section class="stats-section">
+
+        <h2>Booking statistics</h2>
+
+        <div class="stats">
+
+            <div>
+                <strong id="successfulBookings">0</strong>
+                <span>Successful bookings</span>
+            </div>
+
+            <div>
+                <strong id="failedBookings">0</strong>
+                <span>Failed bookings</span>
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    Spring Boot · Apache Kafka · H2 Database
+</footer>
+
+<script src="script.js"></script>
+
+</body>
+</html>
