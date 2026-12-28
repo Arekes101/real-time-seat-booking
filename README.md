@@ -30,18 +30,14 @@ Independent consumer groups (`notification-service`, `analytics-service`) consum
 
 1. **Clone the repository**
 ```bash
-git clone https://github.com/YOUR_USERNAME/real-time-seat-booking.git
+git clone https://github.com/Arekes101/real-time-seat-booking.git
 cd real-time-seat-booking
-
 ```
-
 
 2. **Start the Kafka Broker**
 ```bash
 docker compose up -d
-
 ```
-
 
 3. **Run the Spring Boot Backend**
 ```bash
@@ -49,11 +45,10 @@ docker compose up -d
 mvnw.cmd spring-boot:run
 # Mac/Linux
 ./mvnw spring-boot:run
-
 ```
 
-
 *The backend and H2 console (`/h2-console`) run on `http://localhost:8080`.*
+
 4. **Launch the Frontend**
 Open `frontend/index.html` directly in your web browser.
 
@@ -62,7 +57,7 @@ Open `frontend/index.html` directly in your web browser.
 | Method | Endpoint | Description | Payload / Response Example |
 | --- | --- | --- | --- |
 | **GET** | `/seats` | Fetch all seats | Array of seat objects |
-| **GET** | `/seats/{id}/status` | Get specific seat status | `{"status": "AVAILABLE"}` |
+| **GET** | `/seats/{id}/status` | Get specific seat status | The seat, including its `status` |
 | **POST** | `/book` | Submit booking request | Req: `{"seatId": "3A", "userId": "user123"}` |
 | **GET** | `/book/stats` | View booking analytics | `{"totalBookings": 4, "failedBookings": 6}` |
 | **POST** | `/demo/notification/stop` | Stop notification consumer | Demo endpoint for Kafka resilience |
@@ -86,5 +81,4 @@ real-time-seat-booking/
 │   └── service/          # Core business logic and conditional updates
 ├── docker-compose.yml    # Kafka infrastructure
 └── pom.xml               # Maven dependencies
-
 ```
