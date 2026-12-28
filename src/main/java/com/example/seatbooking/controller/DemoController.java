@@ -1,47 +1,33 @@
 package com.example.seatbooking.controller;
 
+import com.example.seatbooking.kafka.NotificationConsumer;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.kafka.config.KafkaListenerEndpointRegistry;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
+/** Pauses notifications to show that Kafka keeps the messages until the consumer returns. Off by default. */
 @RestController
-@RequestMapping("/demo")
+@RequestMapping("/demo/notification")
+@ConditionalOnProperty("demo.enabled")
 public class DemoController {
 
     private final KafkaListenerEndpointRegistry registry;
 
-    public DemoController(
-            KafkaListenerEndpointRegistry registry) {
-
+    public DemoController(KafkaListenerEndpointRegistry registry) {
         this.registry = registry;
     }
 
-    @PostMapping("/notification/stop")
-    public String stopNotificationConsumer() {
-
-        var container =
-                registry.getListenerContainer(
-                        "notification-listener"
-                );
-
-        if (container != null) {
-            container.stop();
-        }
-
-        return "Notification consumer STOPPED";
+    @PostMapping("/stop")
+    public String stop() {
+        registry.getListenerContainer(NotificationConsumer.LISTENER_ID).stop();
+        return "Notification consumer stopped";
     }
 
-    @PostMapping("/notification/start")
-    public String startNotificationConsumer() {
-
-        var container =
-                registry.getListenerContainer(
-                        "notification-listener"
-                );
-
-        if (container != null) {
-            container.start();
-        }
-
-        return "Notification consumer STARTED";
+    @PostMapping("/start")
+    public String start() {
+        registry.getListenerContainer(NotificationConsumer.LISTENER_ID).start();
+        return "Notification consumer started";
     }
 }

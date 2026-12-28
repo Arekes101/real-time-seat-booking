@@ -1,6 +1,12 @@
 package com.example.seatbooking.model;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
 import java.time.LocalDateTime;
 
 @Entity
@@ -8,28 +14,33 @@ import java.time.LocalDateTime;
 public class Booking {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private String id;
 
+    @Column(nullable = false)
     private String seatId;
+
+    @Column(nullable = false)
     private String userId;
 
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private BookingStatus status;
 
+    @Column(nullable = false)
     private LocalDateTime createdAt;
 
-    public Booking() {
+    protected Booking() {
     }
 
-    public Booking(String seatId, String userId, BookingStatus status) {
+    public Booking(String id, String seatId, String userId, BookingStatus status) {
+        this.id = id;
         this.seatId = seatId;
         this.userId = userId;
         this.status = status;
         this.createdAt = LocalDateTime.now();
     }
 
-    public Long getId() {
+    public String getId() {
         return id;
     }
 
@@ -47,9 +58,5 @@ public class Booking {
 
     public LocalDateTime getCreatedAt() {
         return createdAt;
-    }
-
-    public void setStatus(BookingStatus status) {
-        this.status = status;
     }
 }

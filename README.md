@@ -1,84 +1,77 @@
-# Real-Time Seat Booking System
+# Real-Time Seat Booking
 
-A real-time seat booking application demonstrating asynchronous event processing and concurrency control. The system leverages Apache Kafka to process booking requests, decouple independent services (notifications, analytics), and guarantee strict protection against double-booking through partition routing and database-level conditional updates.
+[![CI](https://github.com/Arekes101/real-time-seat-booking/actions/workflows/ci.yml/badge.svg)](https://github.com/Arekes101/real-time-seat-booking/actions/workflows/ci.yml)
 
-## Architecture & Concurrency Model
+A seat booking system that cannot sell the same seat twice. When 100 people try to book one seat at the same moment, exactly one gets it. An automated test checks this on every push.
 
-The application resolves concurrent booking conflicts using a two-tiered approach:
+![Seat booking page](docs/home.png)
 
-1. **Kafka Ordering:** Booking requests use the `seatId` as the Kafka message key. This ensures all requests for a specific seat are routed to the same partition and processed sequentially.
-2. **Conditional Database Updates:** The persistence layer executes `UPDATE seat SET status = 'BOOKED' WHERE seat_id = ? AND status = 'AVAILABLE'`. Only the first sequentially processed request successfully mutates the state; subsequent requests fail harmlessly.
+## How it works
 
-Independent consumer groups (`notification-service`, `analytics-service`) consume from the `booking-results` topic, allowing components to scale, fail, and recover independently.
+```mermaid
+flowchart LR
+    Page[Web page] -- POST /book --> API[REST API]
+    API -- keyed by seat --> B[(seat-bookings)]
+    B --> C[Booking consumer]
+    C -- conditional update --> DB[(PostgreSQL)]
+    C --> R[(booking-results)]
+    R --> N[Notifications]
+    R --> A[Analytics]
+```
 
-## Tech Stack
+Two things protect each seat:
 
-* **Backend:** Java 21+, Spring Boot, Spring Data JPA, REST API
-* **Event Streaming:** Apache Kafka, Docker (for local broker)
-* **Database:** H2 (In-Memory)
-* **Frontend:** HTML5, CSS, Vanilla JavaScript
+1. **Order:** the seat ID is the Kafka message key, so all requests for one seat go to the same partition and are handled one by one.
+2. **Database:** the seat is booked with `UPDATE … WHERE seat_id = ? AND status = 'AVAILABLE'`. Only one request can change the row. This holds even without Kafka, and has its own test.
 
-## Getting Started
+Kafka can deliver a message more than once, so every booking has an ID. A repeated message gets its first outcome again instead of being processed twice.
 
-### Prerequisites
+Notifications and analytics read the results independently, so either can stop and catch up later.
 
-* Java 21+ and Maven
-* Docker Desktop (for Kafka)
-* Git
+**Built with:** Java 21, Spring Boot, Apache Kafka, PostgreSQL, plain HTML, CSS and JavaScript
 
-### Installation & Execution
+## Run it
 
-1. **Clone the repository**
+You need Docker with Compose.
+
 ```bash
-git clone https://github.com/Arekes101/real-time-seat-booking.git
-cd real-time-seat-booking
+docker compose up --build
 ```
 
-2. **Start the Kafka Broker**
+Open http://localhost:8080. To see the race for yourself (needs `curl` and `jq`):
+
 ```bash
-docker compose up -d
+bash scripts/load-test.sh 5D
 ```
 
-3. **Run the Spring Boot Backend**
+To run the app from source with JDK 21 or later:
+
 ```bash
-# Windows
-mvnw.cmd spring-boot:run
-# Mac/Linux
-./mvnw spring-boot:run
+docker compose up -d postgres kafka
+./mvnw spring-boot:run      # mvnw.cmd on Windows
 ```
 
-*The backend and H2 console (`/h2-console`) run on `http://localhost:8080`.*
+## API
 
-4. **Launch the Frontend**
-Open `frontend/index.html` directly in your web browser.
+| Method | Path | Action |
+| --- | --- | --- |
+| GET | `/seats` | List seats |
+| GET | `/seats/{id}/status` | Read one seat |
+| POST | `/book` | Request a seat with `{"seatId": "3A", "userId": "asha"}`; returns a `bookingId` |
+| GET | `/book/{bookingId}` | Outcome of a request; 404 until it is processed |
+| GET | `/book/stats` | Number of successful and failed bookings |
+| POST | `/demo/notification/stop`, `/start` | Pause and resume notifications, only when `DEMO_ENABLED=true` |
 
-## REST API Endpoints
+## Test
 
-| Method | Endpoint | Description | Payload / Response Example |
-| --- | --- | --- | --- |
-| **GET** | `/seats` | Fetch all seats | Array of seat objects |
-| **GET** | `/seats/{id}/status` | Get specific seat status | The seat, including its `status` |
-| **POST** | `/book` | Submit booking request | Req: `{"seatId": "3A", "userId": "user123"}` |
-| **GET** | `/book/stats` | View booking analytics | `{"totalBookings": 4, "failedBookings": 6}` |
-| **POST** | `/demo/notification/stop` | Stop notification consumer | Demo endpoint for Kafka resilience |
-| **POST** | `/demo/notification/start` | Resume notification consumer | Demonstrates processing of pending messages |
-
-## Kafka Topology
-
-* `seat-bookings`: Ingestion topic for incoming API requests. Keyed by `seatId` to preserve event ordering per seat.
-* `booking-results`: Emits the final `SUCCESS` or `FAILED` state of a booking attempt. Consumed independently by analytics and notification services.
-
-## Project Structure
-
-```text
-real-time-seat-booking/
-├── frontend/             # Client-side HTML/CSS/JS
-├── src/main/java/.../
-│   ├── controller/       # REST API endpoints
-│   ├── kafka/            # Producers and Consumer listeners
-│   ├── model/            # Entities (Seat, Booking, Analytics)
-│   ├── repository/       # Spring Data JPA interfaces
-│   └── service/          # Core business logic and conditional updates
-├── docker-compose.yml    # Kafka infrastructure
-└── pom.xml               # Maven dependencies
+```bash
+./mvnw verify
 ```
+
+Locally, the tests start their own Kafka broker and an in-memory database, so nothing else is needed. On GitHub they use PostgreSQL, and a second job runs the load test against the full Docker setup.
+
+## Known limitations
+
+- There is no sign-in: anyone can type any user ID.
+- Bookings cannot be cancelled yet.
+- The page asks for updates every three seconds rather than receiving them live.
