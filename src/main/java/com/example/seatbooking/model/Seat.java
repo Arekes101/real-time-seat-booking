@@ -1,9 +1,16 @@
 package com.example.seatbooking.model;
 
-import jakarta.persistence.*;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 
 import java.time.LocalDateTime;
 
+/** Seats only change through SeatRepository.bookSeat, so there are no setters. */
 @Entity
 @Table(name = "seats")
 public class Seat {
@@ -12,13 +19,14 @@ public class Seat {
     private String seatId;
 
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private SeatStatus status;
 
     private String bookedBy;
 
     private LocalDateTime bookedAt;
 
-    public Seat() {
+    protected Seat() {
     }
 
     public Seat(String seatId) {
@@ -30,31 +38,17 @@ public class Seat {
         return seatId;
     }
 
-    public void setSeatId(String seatId) {
-        this.seatId = seatId;
-    }
-
     public SeatStatus getStatus() {
         return status;
     }
 
-    public void setStatus(SeatStatus status) {
-        this.status = status;
-    }
-
+    /** Kept out of the public seat list. */
+    @JsonIgnore
     public String getBookedBy() {
         return bookedBy;
     }
 
-    public void setBookedBy(String bookedBy) {
-        this.bookedBy = bookedBy;
-    }
-
     public LocalDateTime getBookedAt() {
         return bookedAt;
-    }
-
-    public void setBookedAt(LocalDateTime bookedAt) {
-        this.bookedAt = bookedAt;
     }
 }

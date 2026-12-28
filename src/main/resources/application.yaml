@@ -1,0 +1,30 @@
+spring:
+  application:
+    name: seat-booking
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:5432/seats
+    username: ${DB_USERNAME:seats}
+    password: ${DB_PASSWORD:local-only}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+  kafka:
+    bootstrap-servers: ${KAFKA_SERVERS:localhost:9092}
+    producer:
+      value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
+      properties:
+        spring.json.add.type.headers: false
+        max.block.ms: 5000
+        delivery.timeout.ms: 10000
+        request.timeout.ms: 5000
+    consumer:
+      auto-offset-reset: earliest
+      # Skips messages that cannot be read instead of retrying them for ever.
+      value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      properties:
+        spring.deserializer.value.delegate.class: org.springframework.kafka.support.serializer.JacksonJsonDeserializer
+        spring.json.use.type.headers: false
+
+demo:
+  enabled: ${DEMO_ENABLED:false}

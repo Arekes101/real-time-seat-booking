@@ -22,7 +22,7 @@
         <p>Real-time, Kafka-powered availability</p>
     </div>
 
-    <button onclick="loadSeats()">Refresh</button>
+    <button type="button" id="refresh">Refresh</button>
 </header>
 
 <main>
@@ -55,9 +55,11 @@
                 type="text"
                 id="userId"
                 placeholder="Enter your user ID"
+                aria-label="User ID"
+                maxlength="50"
         >
 
-        <p id="message"></p>
+        <p id="message" role="status"></p>
 
     </section>
 
@@ -112,7 +114,7 @@
 </main>
 
 <footer>
-    Spring Boot · Apache Kafka · H2 Database
+    Spring Boot · Apache Kafka · PostgreSQL
 </footer>
 
 <script src="script.js"></script>

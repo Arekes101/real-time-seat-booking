@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: seats
+          POSTGRES_USER: seats
+          POSTGRES_PASSWORD: ci-only
+        ports:
+          - 5432:5432
+        options: --health-cmd "pg_isready -U seats" --health-interval 3s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - name: Test with PostgreSQL
+        run: ./mvnw -B verify
+        env:
+          TEST_DB_URL: jdbc:postgresql://localhost:5432/seats
+          TEST_DB_USERNAME: seats
+          TEST_DB_PASSWORD: ci-only
+
+  load-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up --build --detach
+      - name: 100 people, one seat
+        run: bash scripts/load-test.sh
+      - name: Show logs
+        if: failure()
+        run: docker compose logs --tail 80
