@@ -75,3 +75,7 @@ Locally, the tests start their own Kafka broker and an in-memory database, so no
 - There is no sign-in: anyone can type any user ID.
 - Bookings cannot be cancelled yet.
 - The page asks for updates every three seconds rather than receiving them live.
+
+## License
+
+[MIT](LICENSE)
